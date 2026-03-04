@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FE Civil Exam Prep 🏗️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f0f1a;--card:#1a1a2e;--card2:#16213e;--accent:#e94560;--accent2:#0f3460;--gold:#f5c518;--green:#00c853;--text:#e0e0e0;--text2:#9e9e9e;--radius:16px}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+
+/* PIN SCREEN */
+#pin-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 50%,#0f3460 100%)}
+.pin-box{text-align:center;padding:40px;background:var(--card);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:fadeUp .6s ease}
+.pin-box h1{font-size:2.2em;margin-bottom:8px;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pin-box p{color:var(--text2);margin-bottom:24px}
+.pin-box input{width:200px;padding:14px;font-size:1.4em;text-align:center;background:var(--bg);border:2px solid var(--accent2);border-radius:12px;color:var(--text);letter-spacing:8px;outline:none;transition:.3s}
+.pin-box input:focus{border-color:var(--accent)}
+.pin-error{color:var(--accent);margin-top:12px;font-size:.9em;min-height:20px}
+
+/* HEADER */
+header{background:var(--card);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.logo{font-size:1.3em;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo span{background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stats-bar{display:flex;gap:16px;align-items:center;font-size:.9em}
+.stat{display:flex;align-items:center;gap:4px}
+.stat .icon{font-size:1.1em}
+.level-badge{background:linear-gradient(135deg,var(--accent),#ff6b6b);padding:4px 12px;border-radius:20px;font-weight:700;font-size:.85em}
+.streak-fire{animation:pulse 1s infinite}
+
+/* XP BAR */
+.xp-bar-wrap{background:var(--bg);height:6px;border-radius:3px;width:120px;overflow:hidden}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:3px;transition:width .5s ease}
+
+/* MAIN */
+main{max-width:900px;margin:0 auto;padding:20px}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:8px;margin-bottom:24px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.nav-tab{padding:10px 20px;border-radius:12px;background:var(--card);border:none;color:var(--text);cursor:pointer;font-size:.9em;white-space:nowrap;transition:.3s}
+.nav-tab:hover,.nav-tab.active{background:var(--accent);color:#fff}
+
+/* TOPIC GRID */
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.topic-card{background:var(--card);border-radius:var(--radius);padding:20px;cursor:pointer;transition:.3s;border:2px solid transparent;position:relative;overflow:hidden}
+.topic-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 8px 30px rgba(233,69,96,.2)}
+.topic-card .emoji{font-size:2em;margin-bottom:8px}
+.topic-card h3{font-size:1em;margin-bottom:8px}
+.topic-card .progress-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:12px}
+.topic-card .progress-fill{height:100%;background:linear-gradient(90deg,var(--green),#69f0ae);border-radius:3px;transition:width .5s}
+.topic-card .topic-stats{display:flex;justify-content:space-between;font-size:.8em;color:var(--text2);margin-top:6px}
+.mastered-badge{position:absolute;top:12px;right:12px;background:var(--gold);color:#000;padding:2px 8px;border-radius:8px;font-size:.7em;font-weight:700}
+
+/* QUIZ VIEW */
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.quiz-header h2{font-size:1.4em}
+.quiz-header .back-btn{padding:8px 16px;background:var(--card);border:none;color:var(--text);border-radius:10px;cursor:pointer;font-size:.9em;transition:.3s}
+.quiz-header .back-btn:hover{background:var(--accent2)}
+.quiz-progress{color:var(--text2);font-size:.9em;margin-bottom:16px}
+.question-card{background:var(--card);border-radius:var(--radius);padding:28px;margin-bottom:20px;animation:fadeUp .4s ease}
+.question-num{color:var(--accent);font-size:.85em;font-weight:700;margin-bottom:12px}
+.question-text{font-size:1.1em;line-height:1.6;margin-bottom:24px}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{padding:14px 18px;background:var(--bg);border:2px solid var(--accent2);border-radius:12px;cursor:pointer;transition:.3s;font-size:1em;display:flex;align-items:center;gap:12px}
+.option:hover:not(.disabled){border-color:var(--accent);background:rgba(233,69,96,.1)}
+.option.correct{border-color:var(--green);background:rgba(0,200,83,.15);color:var(--green)}
+.option.wrong{border-color:var(--accent);background:rgba(233,69,96,.15);color:var(--accent)}
+.option.disabled{cursor:default;opacity:.7}
+.option .letter{width:32px;height:32px;border-radius:50%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0}
+.option.correct .letter{background:var(--green);color:#000}
+.option.wrong .letter{background:var(--accent);color:#fff}
+.explanation{margin-top:16px;padding:16px;background:rgba(15,52,96,.5);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;line-height:1.6;animation:fadeUp .3s ease}
+.explanation strong{color:var(--gold)}
+.next-btn{margin-top:20px;padding:14px 32px;background:linear-gradient(135deg,var(--accent),#ff6b6b);border:none;color:#fff;border-radius:12px;cursor:pointer;font-size:1em;font-weight:600;transition:.3s;display:block;margin-left:auto}
+.next-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(233,69,96,.4)}
+
+/* TIMER */
+.timer-display{font-size:1.2em;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:6px}
+.timer-display.warning{color:var(--accent);animation:pulse 1s infinite}
+
+/* DAILY CHALLENGE */
+.daily-banner{background:linear-gradient(135deg,var(--accent2),#1a1a2e);border-radius:var(--radius);padding:24px;margin-bottom:24px;border:2px solid var(--gold);position:relative;overflow:hidden}
+.daily-banner::before{content:'';position:absolute;top:-50%;right:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(245,197,24,.05) 0%,transparent 70%);animation:rotate 20s linear infinite}
+.daily-banner h2{color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.daily-banner p{color:var(--text2);margin-bottom:16px}
+.daily-btn{padding:12px 24px;background:var(--gold);color:#000;border:none;border-radius:12px;font-weight:700;cursor:pointer;transition:.3s}
+.daily-btn:hover{transform:scale(1.05)}
+.daily-btn:disabled{opacity:.5;cursor:default;transform:none}
+
+/* RESULTS */
+.results-card{background:var(--card);border-radius:var(--radius);padding:32px;text-align:center;animation:fadeUp .5s ease}
+.results-card h2{font-size:1.8em;margin-bottom:8px}
+.results-score{font-size:3em;font-weight:700;margin:16px 0;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.results-details{display:flex;justify-content:center;gap:32px;margin:20px 0;flex-wrap:wrap}
+.results-details .detail{text-align:center}
+.results-details .detail .num{font-size:1.8em;font-weight:700}
+.results-details .detail .label{font-size:.85em;color:var(--text2)}
+.results-msg{font-size:1.1em;margin:16px 0;padding:16px;background:var(--bg);border-radius:12px}
+.results-actions{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.results-actions button{padding:12px 24px;border-radius:12px;border:none;font-weight:600;cursor:pointer;transition:.3s}
+.results-actions .retry{background:var(--accent);color:#fff}
+.results-actions .back{background:var(--card2);color:var(--text)}
+
+/* STATS PANEL */
+.stats-panel{background:var(--card);border-radius:var(--radius);padding:24px}
+.stats-panel h2{margin-bottom:20px}
+.stat-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.stat-row:last-child{border:none}
+.stat-row .label{color:var(--text2)}
+.stat-row .value{font-weight:700}
+.best-scores{margin-top:20px}
+.best-scores h3{margin-bottom:12px;color:var(--gold)}
+.score-entry{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--bg);border-radius:10px;margin-bottom:8px}
+.score-entry .topic-name{font-size:.9em}
+.score-entry .score{font-weight:700;color:var(--green)}
+
+/* SETTINGS */
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.toggle{position:relative;width:48px;height:26px;background:var(--accent2);border-radius:13px;cursor:pointer;transition:.3s}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.3s}
+.toggle.on::after{left:25px}
+
+/* CONFETTI */
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti{position:absolute;width:10px;height:10px;top:-10px;animation:confetti-fall 3s linear forwards}
+@keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* ENCOURAGEMENT POPUP */
+.encourage-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card);padding:24px 40px;border-radius:var(--radius);font-size:1.3em;font-weight:700;z-index:200;animation:popIn .4s ease,fadeOut .4s ease 1.2s forwards;text-align:center;border:2px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:translate(-50%,-50%) scale(0)}50%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes fadeOut{to{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* XP FLOAT */
+.xp-float{position:fixed;font-size:1.2em;font-weight:700;color:var(--gold);pointer-events:none;z-index:200;animation:floatUp 1.5s ease forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-80px)}}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  header{flex-direction:column;gap:8px;text-align:center}
+  .stats-bar{flex-wrap:wrap;justify-content:center}
+  .topic-grid{grid-template-columns:1fr}
+  .results-details{gap:16px}
+  main{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen">
+  <div class="pin-box">
+    <h1>🏗️ FE Civil Prep</h1>
+    <p>Enter your PIN to continue</p>
+    <input type="password" id="pin-input" maxlength="4" placeholder="••••" autocomplete="off">
+    <div class="pin-error" id="pin-error"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">🏗️ <span>FE Civil Prep</span></div>
+    <div class="stats-bar">
+      <div class="stat"><span class="icon streak-fire">🔥</span><span id="streak-count">0</span></div>
+      <div class="stat"><span class="icon">⭐</span><span id="xp-count">0</span> XP</div>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+      <div class="level-badge" id="level-badge">Lv 1</div>
+      <div class="stat"><span class="icon">✅</span><span id="total-answered">0</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- NAV -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="topics">📚 Topics</button>
+      <button class="nav-tab" data-view="daily">⚡ Daily Challenge</button>
+      <button class="nav-tab" data-view="timed">⏱️ Timed Practice</button>
+      <button class="nav-tab" data-view="stats">📊 Stats</button>
+      <button class="nav-tab" data-view="settings">⚙️ Settings</button>
+    </div>
+
+    <!-- VIEWS -->
+    <div id="view-topics"></div>
+    <div id="view-daily" class="hidden"></div>
+    <div id="view-timed" class="hidden"></div>
+    <div id="view-quiz" class="hidden"></div>
+    <div id="view-results" class="hidden"></div>
+    <div id="view-stats" class="hidden"></div>
+    <div id="view-settings" class="hidden"></div>
+  </main>
+</div>
+
+<script>
+// ===== QUESTION BANK =====
+const TOPICS = [
+  {
+    id:'math', name:'Mathematics & Statistics', emoji:'📐',
+    questions:[
+      {q:'What is the derivative of sin(2x)?',options:['2cos(2x)','cos(2x)','-2cos(2x)','2sin(2x)'],answer:0,explanation:'Using the chain rule: d/dx[sin(2x)] = cos(2x) · 2 = 2cos(2x).'},
+      {q:'The integral of 1/x dx equals:',options:['ln|x| + C','x² + C','1/x² + C','e^x + C'],answer:0,explanation:'The integral of 1/x is the natural logarithm: ∫(1/x)dx = ln|x| + C.'},
+      {q:'For a standard normal distribution, approximately what percentage of data falls within ±1 standard deviation?',options:['68%','95%','99.7%','50%'],answer:0,explanation:'The empirical rule (68-95-99.7): ~68% of data falls within ±1σ of the mean.'},
+      {q:'What is the determinant of matrix [[3,1],[2,4]]?',options:['10','14','5','8'],answer:0,explanation:'det = (3)(4) - (1)(2) = 12 - 2 = 10.'},
+      {q:'The Laplace transform of e^(at) is:',options:['1/(s-a)','1/(s+a)','s/(s-a)','a/(s²+a²)'],answer:0,explanation:'L{e^(at)} = 1/(s-a) for s > a. This is a fundamental Laplace transform pair.'},
+      {q:'If P(A) = 0.3 and P(B) = 0.4 and A,B are independent, what is P(A∩B)?',options:['0.12','0.70','0.10','0.52'],answer:0,explanation:'For independent events: P(A∩B) = P(A) × P(B) = 0.3 × 0.4 = 0.12.'},
+      {q:'The eigenvalues of matrix [[2,1],[0,3]] are:',options:['2 and 3','1 and 6','0 and 5','2 and 1'],answer:0,explanation:'For a triangular matrix, eigenvalues are the diagonal entries: λ = 2 and λ = 3.'},
+      {q:'What is the Taylor series expansion of e^x around x=0 (first 3 terms)?',options:['1 + x + x²/2','x + x² + x³','1 + 2x + 3x²','x + x²/2 + x³/6'],answer:0,explanation:'e^x = 1 + x + x²/2! + x³/3! + ... The first three terms are 1 + x + x²/2.'}
+    ]
+  },
+  {
+    id:'ethics', name:'Ethics & Professional Practice', emoji:'⚖️',
+    questions:[
+      {q:'An engineer discovers a design flaw that could endanger public safety. What is the FIRST ethical obligation?',options:['Notify the responsible authority immediately','Complete the project first then report','Consult with the client about costs','Ignore if the risk is low'],answer:0,explanation:'The paramount obligation of engineers is to protect public health, safety, and welfare. Immediate notification is required.'},
+      {q:'According to NCEES ethics guidelines, engineers shall:',options:['Hold paramount the safety, health, and welfare of the public','Maximize profit for clients above all else','Only follow instructions from their employer','Avoid involvement in public policy'],answer:0,explanation:'The fundamental canon of engineering ethics places public safety as the highest priority.'},
+      {q:'An engineer is asked to seal drawings they did not prepare or supervise. This is:',options:['A violation of professional ethics','Acceptable if the work looks correct','Allowed with client permission','Required if the original engineer left'],answer:0,explanation:'Engineers may only seal work they personally prepared or directly supervised. Sealing others\' work is a serious ethical violation.'},
+      {q:'What is the minimum continuing education requirement concept behind PE licensure?',options:['Ensure engineers maintain current competency','Generate revenue for licensing boards','Limit the number of practicing engineers','Standardize engineering salaries'],answer:0,explanation:'Continuing education ensures engineers stay current with evolving technology, codes, and practices to protect the public.'},
+      {q:'An engineer discovers their employer is violating environmental regulations. They should:',options:['Report to the appropriate regulatory authority','Quit without saying anything','Only report if asked','Ignore it if not in their department'],answer:0,explanation:'Engineers have an ethical obligation to report violations that affect public welfare, including environmental violations.'},
+      {q:'Conflicts of interest in engineering practice should be:',options:['Disclosed to all affected parties','Hidden to avoid complications','Managed privately','Reported only if discovered'],answer:0,explanation:'Full disclosure of conflicts of interest is required. Transparency protects all parties and maintains professional integrity.'}
+    ]
+  },
+  {
+    id:'econ', name:'Engineering Economics', emoji:'💰',
+    questions:[
+      {q:'If $1000 is invested at 5% annual interest compounded annually, what is the value after 3 years?',options:['$1,157.63','$1,150.00','$1,155.00','$1,160.00'],answer:0,explanation:'F = P(1+i)^n = 1000(1.05)³ = 1000(1.157625) = $1,157.63.'},
+      {q:'The present worth of a uniform annual series of $500 for 5 years at 8% interest is closest to:',options:['$1,996','$2,500','$1,850','$2,200'],answer:0,explanation:'PW = A[(1+i)^n - 1] / [i(1+i)^n] = 500[(1.08)⁵-1]/[0.08(1.08)⁵] = 500(3.9927) ≈ $1,996.'},
+      {q:'Benefit-Cost ratio > 1.0 indicates:',options:['Project is economically justified','Project should be rejected','More analysis is needed','Break-even point'],answer:0,explanation:'B/C > 1.0 means benefits exceed costs, making the project economically viable.'},
+      {q:'The internal rate of return (IRR) is the interest rate at which:',options:['NPV equals zero','NPV is maximized','Annual costs equal annual benefits','Payback period is minimized'],answer:0,explanation:'IRR is the discount rate that makes the net present value (NPV) of all cash flows equal to zero.'},
+      {q:'Straight-line depreciation of a $50,000 asset with $5,000 salvage over 10 years gives annual depreciation of:',options:['$4,500','$5,000','$5,500','$4,000'],answer:0,explanation:'D = (Cost - Salvage)/Life = (50,000 - 5,000)/10 = $4,500/year.'},
+      {q:'Which depreciation method gives the highest depreciation in the first year?',options:['MACRS/Double declining balance','Straight line','Sum of years digits','Units of production'],answer:0,explanation:'Accelerated methods like MACRS/DDB front-load depreciation, giving the highest deduction in early years.'},
+      {q:'The capitalized cost of a project is:',options:['Present worth of a perpetual series of costs','Total cost over the project life','Annual cost times project life','Future value of all costs'],answer:0,explanation:'Capitalized cost = A/i, representing the present worth needed to fund a perpetual annual cost.'}
+    ]
+  },
+  {
+    id:'statics', name:'Statics', emoji:'🔩',
+    questions:[
+      {q:'For a body in static equilibrium, the sum of all forces equals:',options:['Zero','Mass × acceleration','Weight','Maximum friction'],answer:0,explanation:'Static equilibrium requires ΣF = 0 and ΣM = 0. All forces and moments must balance.'},
+      {q:'A simply supported beam has a 10 kN point load at midspan (L=6m). The reaction at each support is:',options:['5 kN','10 kN','3.33 kN','6 kN'],answer:0,explanation:'By symmetry, each reaction = 10/2 = 5 kN. ΣMa = 0: Rb(6) - 10(3) = 0, Rb = 5 kN.'},
+      {q:'The moment of a force about a point equals:',options:['Force × perpendicular distance','Force × parallel distance','Force / distance','Force × angle'],answer:0,explanation:'M = F × d, where d is the perpendicular distance from the point to the line of action of the force.'},
+      {q:'A truss member in compression is called a:',options:['Strut','Tie','Brace','Chord'],answer:0,explanation:'Struts carry compression; ties carry tension. This is fundamental truss terminology.'},
+      {q:'The centroid of a right triangle (base b, height h) from the base is at:',options:['h/3','h/2','2h/3','h/4'],answer:0,explanation:'The centroid of a triangle is located at 1/3 of the height from the base.'},
+      {q:'How many equilibrium equations are available for a 2D rigid body?',options:['3 (ΣFx=0, ΣFy=0, ΣM=0)','2 (ΣFx=0, ΣFy=0)','6','4'],answer:0,explanation:'In 2D, there are 3 independent equilibrium equations: ΣFx=0, ΣFy=0, and ΣM=0.'},
+      {q:'The coefficient of static friction is 0.4. For a 100 N block on a horizontal surface, the maximum friction force is:',options:['40 N','100 N','25 N','60 N'],answer:0,explanation:'Fmax = μs × N = 0.4 × 100 = 40 N.'}
+    ]
+  },
+  {
+    id:'dynamics', name:'Dynamics', emoji:'🎯',
+    questions:[
+      {q:'Newton\'s second law states F = ma. If a 5 kg mass accelerates at 3 m/s², the net force is:',options:['15 N','8 N','1.67 N','0.6 N'],answer:0,explanation:'F = ma = 5 × 3 = 15 N.'},
+      {q:'A projectile is launched at 30° with initial velocity 20 m/s. The horizontal component of velocity is:',options:['17.3 m/s','10.0 m/s','20.0 m/s','14.1 m/s'],answer:0,explanation:'Vx = V·cos(30°) = 20 × 0.866 = 17.3 m/s.'},
+      {q:'The kinetic energy of a 2 kg object moving at 4 m/s is:',options:['16 J','8 J','32 J','4 J'],answer:0,explanation:'KE = ½mv² = ½(2)(4²) = ½(2)(16) = 16 J.'},
+      {q:'Conservation of momentum applies when:',options:['No external forces act on the system','Objects are at rest','Friction is present','Gravity is acting'],answer:0,explanation:'Momentum is conserved when the net external force on the system is zero.'},
+      {q:'A car traveling at 60 km/h stops in 5 seconds. The deceleration is:',options:['3.33 m/s²','12 m/s²','6 m/s²','1.67 m/s²'],answer:0,explanation:'60 km/h = 16.67 m/s. a = Δv/Δt = 16.67/5 = 3.33 m/s².'},
+      {q:'The work-energy theorem states that net work equals:',options:['Change in kinetic energy','Change in potential energy','Total energy','Force times distance always'],answer:0,explanation:'Wnet = ΔKE = ½mv₂² - ½mv₁². Net work done equals the change in kinetic energy.'},
+      {q:'Angular velocity ω = 10 rad/s and radius r = 0.5 m. The tangential velocity is:',options:['5 m/s','20 m/s','10 m/s','0.05 m/s'],answer:0,explanation:'v = ωr = 10 × 0.5 = 5 m/s.'}
+    ]
+  },
+  {
+    id:'mechanics', name:'Mechanics of Materials', emoji:'🔧',
+    questions:[
+      {q:'Normal stress is calculated as:',options:['σ = P/A','σ = M/I','σ = V/A','σ = P×A'],answer:0,explanation:'Normal stress σ = Force/Area = P/A. This is the fundamental definition.'},
+      {q:'A steel rod (E=200 GPa) with L=2m and A=100mm² carries P=20kN. The elongation is:',options:['2 mm','1 mm','0.5 mm','4 mm'],answer:0,explanation:'δ = PL/(AE) = 20000×2000/(100×200000) = 2 mm.'},
+      {q:'The maximum bending stress in a beam occurs at:',options:['The extreme fiber (farthest from neutral axis)','The neutral axis','The centroid','The shear center'],answer:0,explanation:'σ = My/I. Maximum stress occurs at maximum y (distance from neutral axis), which is the extreme fiber.'},
+      {q:'Poisson\'s ratio relates:',options:['Lateral strain to axial strain','Stress to strain','Force to area','Length to diameter'],answer:0,explanation:'ν = -ε_lateral/ε_axial. It describes how a material deforms laterally when loaded axially.'},
+      {q:'For a circular shaft under torsion, shear stress is maximum at:',options:['The outer surface','The center','The neutral axis','Midway between center and surface'],answer:0,explanation:'τ = Tr/J. Maximum shear stress occurs at maximum r (the outer surface of the shaft).'},
+      {q:'Euler\'s critical buckling load for a pin-pin column is:',options:['π²EI/L²','2π²EI/L²','π²EI/(2L)²','4π²EI/L²'],answer:0,explanation:'Pcr = π²EI/L² for a column with both ends pinned (effective length factor K=1).'},
+      {q:'The factor of safety is defined as:',options:['Ultimate strength / Working stress','Working stress / Ultimate strength','Yield strength × Working stress','Applied load / Dead load'],answer:0,explanation:'FOS = Ultimate (or Yield) Strength / Allowable (Working) Stress. It provides a safety margin.'}
+    ]
+  },
+  {
+    id:'fluids', name:'Fluid Mechanics', emoji:'💧',
+    questions:[
+      {q:'The Reynolds number distinguishes between:',options:['Laminar and turbulent flow','Subsonic and supersonic flow','Steady and unsteady flow','Compressible and incompressible flow'],answer:0,explanation:'Re = ρVD/μ. Re < 2100 is laminar, Re > 4000 is turbulent for pipe flow.'},
+      {q:'Bernoulli\'s equation assumes:',options:['Steady, incompressible, inviscid flow along a streamline','Turbulent, compressible flow','Any flow condition','Viscous flow only'],answer:0,explanation:'Bernoulli\'s equation requires steady, incompressible, inviscid flow along a streamline.'},
+      {q:'The hydrostatic pressure at depth h in a fluid of density ρ is:',options:['p = ρgh','p = ρg/h','p = ρh/g','p = g/ρh'],answer:0,explanation:'Hydrostatic pressure increases linearly with depth: p = ρgh (gauge pressure).'},
+      {q:'The continuity equation for incompressible flow states:',options:['A₁V₁ = A₂V₂','P₁V₁ = P₂V₂','A₁/V₁ = A₂/V₂','ρ₁A₁ = ρ₂A₂'],answer:0,explanation:'For incompressible flow (ρ = constant), the continuity equation reduces to A₁V₁ = A₂V₂.'},
+      {q:'Specific gravity of a fluid is the ratio of its density to:',options:['Density of water at 4°C','Density of air','Its own weight','Atmospheric pressure'],answer:0,explanation:'SG = ρ_fluid / ρ_water. Water at 4°C has ρ = 1000 kg/m³ (maximum density).'},
+      {q:'The Darcy-Weisbach equation for head loss is hf =',options:['fLV²/(2gD)','fLD/(2gV²)','2gDf/(LV²)','LV²/(fgD)'],answer:0,explanation:'hf = fLV²/(2gD), where f is friction factor, L is pipe length, D is diameter.'},
+      {q:'Cavitation occurs when:',options:['Local pressure drops below vapor pressure','Velocity exceeds speed of sound','Temperature exceeds boiling point','Flow becomes turbulent'],answer:0,explanation:'Cavitation occurs when local pressure drops below the vapor pressure, forming vapor bubbles that collapse violently.'}
+    ]
+  },
+  {
+    id:'hydrology', name:'Hydraulics & Hydrology', emoji:'🌊',
+    questions:[
+      {q:'Manning\'s equation for open channel flow velocity is V =',options:['(1/n)R^(2/3)S^(1/2)','(n)R^(2/3)S^(1/2)','(1/n)R^(1/2)S^(2/3)','(1/n)RS'],answer:0,explanation:'Manning\'s equation: V = (1/n)R^(2/3)S^(1/2), where n = roughness, R = hydraulic radius, S = slope.'},
+      {q:'The rational method formula Q = CiA is used for:',options:['Peak runoff estimation for small watersheds','Groundwater flow calculation','Reservoir routing','Flood frequency analysis'],answer:0,explanation:'The rational method Q = CiA estimates peak runoff (Q) from rainfall intensity (i) and drainage area (A) with runoff coefficient (C).'},
+      {q:'Hydraulic radius is defined as:',options:['Cross-sectional area / Wetted perimeter','Wetted perimeter / Cross-sectional area','Depth × Width','Depth / Width'],answer:0,explanation:'R = A/P, where A is the flow cross-section area and P is the wetted perimeter.'},
+      {q:'A 100-year flood has a probability of occurrence in any given year of:',options:['1%','10%','0.1%','100%'],answer:0,explanation:'Return period T = 100 years means P = 1/T = 1/100 = 1% probability in any given year.'},
+      {q:'The SCS Curve Number method is used to estimate:',options:['Direct runoff from rainfall','Groundwater recharge','Evapotranspiration','Channel velocity'],answer:0,explanation:'The SCS-CN method estimates direct runoff depth from rainfall using a curve number based on soil and land use.'},
+      {q:'Critical depth in open channel flow occurs when:',options:['Froude number = 1','Reynolds number = 2100','Manning\'s n = 0','Velocity = 0'],answer:0,explanation:'Critical flow occurs when Fr = V/√(gD) = 1, the transition between subcritical and supercritical flow.'},
+      {q:'In a hydrograph, the rising limb represents:',options:['Increasing discharge from rainfall','Baseflow recession','Groundwater contribution','Evaporation losses'],answer:0,explanation:'The rising limb shows increasing streamflow as surface runoff from rainfall reaches the channel.'}
+    ]
+  },
+  {
+    id:'geotech', name:'Geotechnical Engineering', emoji:'⛰️',
+    questions:[
+      {q:'The Atterberg limits include the liquid limit and:',options:['Plastic limit and shrinkage limit','Compression limit','Shear limit','Bearing limit'],answer:0,explanation:'Atterberg limits: Liquid Limit (LL), Plastic Limit (PL), and Shrinkage Limit (SL). Plasticity Index = LL - PL.'},
+      {q:'The effective stress principle states σ\' =',options:['σ - u (total stress minus pore pressure)','σ + u','σ × u','σ / u'],answer:0,explanation:'Terzaghi\'s effective stress: σ\' = σ - u. Soil behavior is governed by effective stress, not total stress.'},
+      {q:'Standard Proctor compaction test determines:',options:['Optimum moisture content and maximum dry density','Shear strength','Permeability','Consolidation coefficient'],answer:0,explanation:'The Proctor test establishes the compaction curve: maximum dry unit weight at optimum water content.'},
+      {q:'The bearing capacity of a shallow foundation increases with:',options:['Increasing soil shear strength','Increasing water table height','Decreasing foundation width','Increasing soil compressibility'],answer:0,explanation:'Higher shear strength (cohesion and friction angle) directly increases bearing capacity.'},
+      {q:'Consolidation settlement primarily occurs in:',options:['Saturated clay soils','Dry sand','Gravel','Rock'],answer:0,explanation:'Consolidation is the time-dependent compression of saturated fine-grained soils as pore water is expelled.'},
+      {q:'The coefficient of permeability (k) is highest for:',options:['Gravel','Clay','Silt','Peat'],answer:0,explanation:'Permeability: gravel > sand > silt > clay. Larger particles = larger voids = higher k.'},
+      {q:'In the Unified Soil Classification System, "CL" stands for:',options:['Clay of low plasticity','Clayey loam','Coarse limestone','Compacted layer'],answer:0,explanation:'USCS: C = Clay, L = Low plasticity (LL < 50). CL = inorganic clay of low plasticity.'}
+    ]
+  },
+  {
+    id:'structural', name:'Structural Analysis & Design', emoji:'🏛️',
+    questions:[
+      {q:'The degree of static indeterminacy of a propped cantilever is:',options:['1','0','2','3'],answer:0,explanation:'Propped cantilever has 4 reactions (3 at fixed + 1 at prop) - 3 equilibrium equations = 1 degree indeterminate.'},
+      {q:'In the moment distribution method, the distribution factor is based on:',options:['Relative stiffness of members at a joint','Applied loads','Span length only','Material strength'],answer:0,explanation:'DF = (K_member)/(ΣK_joint). Moments are distributed based on relative stiffness of connected members.'},
+      {q:'A determinate truss can be analyzed using:',options:['Method of joints or method of sections','Only finite element analysis','Only moment distribution','Only influence lines'],answer:0,explanation:'Determinate trusses can be solved using equilibrium: method of joints (node by node) or sections (cutting through members).'},
+      {q:'Load factor in LRFD design accounts for:',options:['Uncertainty in load magnitudes','Material cost','Construction time','Aesthetic requirements'],answer:0,explanation:'LRFD: Load factors (>1.0) account for uncertainty and variability in loads. φRn ≥ ΣγiQi.'},
+      {q:'The maximum deflection of a simply supported beam with uniform load w is:',options:['5wL⁴/(384EI)','wL⁴/(384EI)','wL³/(48EI)','wL²/(8EI)'],answer:0,explanation:'δmax = 5wL⁴/(384EI) at midspan for a simply supported beam with uniform distributed load.'},
+      {q:'Influence lines are used to determine:',options:['Maximum effect of moving loads','Static deflections','Natural frequency','Thermal stresses'],answer:0,explanation:'Influence lines show the effect of a unit moving load at various positions — essential for bridge design.'},
+      {q:'In a portal frame, what type of forces develop at the base under lateral load?',options:['Moment, shear, and axial force','Only shear','Only moment','Only axial'],answer:0,explanation:'Fixed-base portal frames develop all three internal forces (M, V, N) at the supports under lateral loading.'}
+    ]
+  },
+  {
+    id:'transport', name:'Transportation Engineering', emoji:'🚗',
+    questions:[
+      {q:'The Highway Capacity Manual (HCM) Level of Service A represents:',options:['Free flow conditions','Forced/breakdown flow','Stable flow with some delay','Stop-and-go conditions'],answer:0,explanation:'LOS A = free flow (best), LOS F = forced/breakdown (worst). A-F scale measures traffic operations quality.'},
+      {q:'Stopping sight distance includes:',options:['Brake reaction distance + braking distance','Only braking distance','Passing sight distance','Decision sight distance'],answer:0,explanation:'SSD = reaction distance (perception-reaction time × speed) + braking distance (V²/2gf).'},
+      {q:'The design speed of a road affects:',options:['Curve radius, sight distance, and superelevation','Only pavement thickness','Only lane width','Only speed limit signs'],answer:0,explanation:'Design speed is the controlling parameter for horizontal curves, vertical curves, sight distance, and superelevation.'},
+      {q:'Superelevation on a curve counteracts:',options:['Centrifugal force','Gravity','Friction only','Wind load'],answer:0,explanation:'Superelevation (banking) helps counteract the centrifugal force on vehicles traveling through horizontal curves.'},
+      {q:'The CBR (California Bearing Ratio) test is used for:',options:['Subgrade and pavement design','Traffic volume estimation','Signal timing','Speed studies'],answer:0,explanation:'CBR measures the strength of subgrade soil relative to crushed stone, used in pavement thickness design.'},
+      {q:'At a signalized intersection, the green time allocation is based on:',options:['Traffic volume and critical lane analysis','Speed limit only','Number of lanes only','Pavement condition'],answer:0,explanation:'Signal timing uses critical lane volumes to allocate green time proportionally to demand on each approach.'},
+      {q:'The AASHTO flexible pavement design equation relates pavement thickness to:',options:['Traffic loading (ESALs), soil support, and reliability','Speed limit and lane width','Only traffic count','Only material cost'],answer:0,explanation:'AASHTO design uses ESALs (equivalent single axle loads), subgrade resilient modulus, reliability, and serviceability.'}
+    ]
+  },
+  {
+    id:'environmental', name:'Environmental Engineering', emoji:'🌱',
+    questions:[
+      {q:'BOD (Biochemical Oxygen Demand) measures:',options:['Oxygen consumed by microorganisms decomposing organic matter','Total dissolved oxygen','Acidity of water','Turbidity'],answer:0,explanation:'BOD measures the oxygen required by aerobic microorganisms to decompose organic matter in water over 5 days (BOD₅).'},
+      {q:'The typical BOD₅ of raw domestic wastewater is approximately:',options:['200-300 mg/L','10-20 mg/L','1000-2000 mg/L','1-5 mg/L'],answer:0,explanation:'Raw domestic wastewater typically has BOD₅ of 200-300 mg/L. Treated effluent should be <30 mg/L.'},
+      {q:'Primary wastewater treatment removes:',options:['Settleable solids and floatable material','Dissolved organics','Nutrients (N and P)','Pathogens completely'],answer:0,explanation:'Primary treatment uses sedimentation to remove ~60% of suspended solids and ~35% of BOD.'},
+      {q:'The Safe Drinking Water Act (SDWA) regulates:',options:['Public drinking water systems','Industrial wastewater discharge','Air emissions','Solid waste disposal'],answer:0,explanation:'SDWA sets maximum contaminant levels (MCLs) for public water systems to protect drinking water quality.'},
+      {q:'Chlorination of water primarily targets:',options:['Pathogenic microorganisms','Heavy metals','Turbidity','Hardness'],answer:0,explanation:'Chlorination is the most common disinfection method, killing bacteria, viruses, and other pathogens.'},
+      {q:'The Clean Water Act regulates discharge of pollutants into:',options:['Waters of the United States','Air','Soil only','Private property only'],answer:0,explanation:'The CWA regulates point source discharges into navigable waters through the NPDES permit system.'},
+      {q:'Activated sludge is a:',options:['Biological secondary treatment process','Physical primary treatment','Chemical disinfection method','Sludge disposal technique'],answer:0,explanation:'Activated sludge uses aerobic microorganisms in an aeration tank to biologically treat wastewater (secondary treatment).'}
+    ]
+  },
+  {
+    id:'construction', name:'Construction', emoji:'🏗️',
+    questions:[
+      {q:'Critical Path Method (CPM) identifies:',options:['The longest path determining project duration','The cheapest construction method','The safest work sequence','The most workers needed'],answer:0,explanation:'CPM finds the longest sequence of dependent activities — the critical path determines minimum project duration.'},
+      {q:'Float (slack) in CPM scheduling is:',options:['Time an activity can be delayed without delaying the project','The water content of concrete','The tolerance in measurements','The profit margin'],answer:0,explanation:'Total float = Latest Finish - Earliest Finish. Activities on the critical path have zero float.'},
+      {q:'The water-cement ratio in concrete primarily affects:',options:['Strength and durability','Color','Weight only','Setting time only'],answer:0,explanation:'Lower w/c ratio = higher strength and better durability. This is the most important factor in concrete mix design.'},
+      {q:'OSHA requires fall protection at heights of:',options:['6 feet in construction','10 feet','4 feet in construction','12 feet'],answer:0,explanation:'OSHA 1926.501: Fall protection is required at 6 feet in construction (4 feet in general industry).'},
+      {q:'A Gantt chart shows:',options:['Activity durations and schedule on a timeline','Cost breakdown','Organizational hierarchy','Material quantities'],answer:0,explanation:'Gantt charts display project activities as horizontal bars on a timeline, showing start, duration, and finish.'},
+      {q:'Concrete typically reaches its design strength (f\'c) at:',options:['28 days','7 days','14 days','1 day'],answer:0,explanation:'Standard concrete design strength f\'c is based on 28-day compressive strength from cylinder tests.'},
+      {q:'Earned Value Management (EVM) integrates:',options:['Scope, schedule, and cost performance','Only cost data','Only schedule data','Material tracking only'],answer:0,explanation:'EVM measures project performance using planned value (PV), earned value (EV), and actual cost (AC).'}
+    ]
+  },
+  {
+    id:'surveying', name:'Surveying', emoji:'📏',
+    questions:[
+      {q:'An azimuth is measured:',options:['Clockwise from north, 0° to 360°','Counterclockwise from south','From the equator','From true west'],answer:0,explanation:'Azimuth: clockwise angle from north (0°-360°). Bearing: angle from N or S toward E or W (0°-90°).'},
+      {q:'Differential leveling determines:',options:['Elevation differences between points','Horizontal distances','Angles','Property boundaries'],answer:0,explanation:'Differential leveling uses a level instrument to measure height differences through a series of backsights and foresights.'},
+      {q:'The error of closure in a closed traverse should be:',options:['As small as possible, within acceptable precision','Exactly zero always','Ignored','Greater than 1:5000'],answer:0,explanation:'Closure error = √(ΔN² + ΔE²). Acceptable ratios: 1:5000 (2nd order) to 1:10000+ (1st order).'},
+      {q:'A benchmark (BM) in surveying is:',options:['A permanent point of known elevation','A temporary reference point','A property corner','A GPS satellite'],answer:0,explanation:'Benchmarks are stable, permanent points with established elevations used as references for leveling surveys.'},
+      {q:'EDM (Electronic Distance Measurement) uses:',options:['Electromagnetic waves to measure distances','A tape measure','Stadia hairs','Pacing'],answer:0,explanation:'EDM instruments use infrared, laser, or microwave signals to precisely measure distances electronically.'},
+      {q:'The area of an irregular parcel can be computed using:',options:['Coordinate method (DMD or cross-multiply)','Only by planimeter','Visual estimation','Tape measurements only'],answer:0,explanation:'The coordinate method uses survey coordinates to calculate area: A = ½|Σ(XᵢYᵢ₊₁ - Xᵢ₊₁Yᵢ)|.'},
+      {q:'GPS surveying requires a minimum of how many satellites for a 3D fix?',options:['4','2','3','6'],answer:0,explanation:'4 satellites needed: 3 for position (x,y,z) and 1 for clock correction. More satellites improve accuracy.'}
+    ]
+  },
+  {
+    id:'materials', name:'Materials Science', emoji:'🧪',
+    questions:[
+      {q:'The yield strength of a material is:',options:['The stress at which permanent deformation begins','The maximum stress before fracture','The stress at fracture','The elastic limit stress'],answer:0,explanation:'Yield strength marks the transition from elastic to plastic behavior — permanent deformation begins here (typically 0.2% offset).'},
+      {q:'Young\'s modulus (E) for structural steel is approximately:',options:['200 GPa (29,000 ksi)','100 GPa','400 GPa','50 GPa'],answer:0,explanation:'E ≈ 200 GPa (29,000 ksi) for structural steel. This is a fundamental value for structural engineering.'},
+      {q:'Adding carbon to iron primarily:',options:['Increases hardness and strength, decreases ductility','Increases ductility','Decreases strength','Has no effect'],answer:0,explanation:'Carbon is the primary alloying element in steel. More carbon = higher strength/hardness but lower ductility and weldability.'},
+      {q:'The water-cement ratio in concrete mix design controls:',options:['Compressive strength','Aggregate size','Cement color','Rebar placement'],answer:0,explanation:'Abram\'s law: concrete strength is inversely proportional to w/c ratio. Lower w/c = higher strength.'},
+      {q:'Creep in materials is:',options:['Time-dependent deformation under constant load','Sudden failure','Elastic deformation','Temperature-independent strain'],answer:0,explanation:'Creep is the slow, progressive deformation of a material under sustained stress, especially at elevated temperatures.'},
+      {q:'Fatigue failure occurs due to:',options:['Repeated cyclic loading below ultimate strength','Single overload','Corrosion only','Thermal expansion'],answer:0,explanation:'Fatigue is progressive fracture from cyclic stresses, often well below the static ultimate strength. Most common failure mode.'},
+      {q:'Grade 60 rebar has a yield strength of:',options:['60 ksi (414 MPa)','60 MPa','60 psi','600 ksi'],answer:0,explanation:'Grade 60 = fy = 60 ksi = 414 MPa. This is the most common reinforcing steel grade in the US.'}
+    ]
+  }
+];
+
+// ===== STATE =====
+let state = JSON.parse(localStorage.getItem('fe-state') || 'null') || {
+  xp:0, level:1, streak:0, lastDate:null, totalAnswered:0, totalCorrect:0,
+  topicProgress:{}, bestScores:{}, dailyCompleted:null, settings:{sound:true,timer:true}
+};
+const save = () => localStorage.setItem('fe-state', JSON.stringify(state));
+
+let currentTopic = null;
+let currentQuestions = [];
+let currentIdx = 0;
+let correctCount = 0;
+let quizMode = 'topic'; // topic, daily, timed
+let timerInterval = null;
+let timerSeconds = 0;
+
+const XP_PER_LEVEL = 200;
+const XP_CORRECT = 25;
+const XP_STREAK_BONUS = 5;
+
+const encouragements = [
+  '🔥 You\'re on fire!','💪 Engineering boss!','🧠 Big brain energy!','⚡ Crushing it!',
+  '🌟 Star student!','🎯 Nailed it!','🚀 Unstoppable!','👏 Brilliant!',
+  '💎 Diamond mind!','🏆 Champion!'
+];
+
+// ===== PIN =====
+function checkPin(){
+  if(sessionStorage.getItem('fe-auth')==='1'){
+    document.getElementById('pin-screen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    initApp();
+    return;
+  }
+  const inp=document.getElementById('pin-input');
+  inp.addEventListener('input',()=>{
+    if(inp.value.length===4){
+      if(inp.value==='0913'){
+        sessionStorage.setItem('fe-auth','1');
+        document.getElementById('pin-screen').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        initApp();
+      } else {
+        document.getElementById('pin-error').textContent='Wrong PIN. Try again.';
+        inp.value='';
+        inp.style.animation='shake 0.4s ease';
+        setTimeout(()=>inp.style.animation='',400);
+      }
+    }
+  });
+  inp.focus();
+}
+
+// ===== INIT =====
+function initApp(){
+  updateStreak();
+  updateHeader();
+  renderTopics();
+  setupNav();
+}
+
+function updateStreak(){
+  const today = new Date().toDateString();
+  if(state.lastDate){
+    const last = new Date(state.lastDate);
+    const diff = Math.floor((new Date(today) - last)/(1000*60*60*24));
+    if(diff > 1) state.streak = 0;
+  }
+}
+
+function updateHeader(){
+  document.getElementById('streak-count').textContent = state.streak;
+  document.getElementById('xp-count').textContent = state.xp;
+  document.getElementById('level-badge').textContent = `Lv ${state.level}`;
+  document.getElementById('total-answered').textContent = state.totalAnswered;
+  const xpInLevel = state.xp % XP_PER_LEVEL;
+  document.getElementById('xp-bar').style.width = `${(xpInLevel/XP_PER_LEVEL)*100}%`;
+  save();
+}
+
+function addXP(amount, el){
+  state.xp += amount;
+  const newLevel = Math.floor(state.xp / XP_PER_LEVEL) + 1;
+  if(newLevel > state.level){
+    state.level = newLevel;
+    showEncouragement(`🎉 LEVEL ${state.level}! You're leveling up!`);
+    spawnConfetti();
+  }
+  // Float XP indicator
+  if(el){
+    const float = document.createElement('div');
+    float.className = 'xp-float';
+    float.textContent = `+${amount} XP`;
+    const rect = el.getBoundingClientRect();
+    float.style.left = rect.left + rect.width/2 - 30 + 'px';
+    float.style.top = rect.top + 'px';
+    document.body.appendChild(float);
+    setTimeout(()=>float.remove(),1500);
+  }
+  updateHeader();
+}
+
+// ===== NAV =====
+function setupNav(){
+  document.querySelectorAll('.nav-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const view = tab.dataset.view;
+      ['topics','daily','timed','quiz','results','stats','settings'].forEach(v=>{
+        document.getElementById('view-'+v).classList.toggle('hidden', v!==view);
+      });
+      if(view==='topics') renderTopics();
+      if(view==='daily') renderDaily();
+      if(view==='timed') renderTimed();
+      if(view==='stats') renderStats();
+      if(view==='settings') renderSettings();
+    });
+  });
+}
+
+function showView(view){
+  ['topics','daily','timed','quiz','results','stats','settings'].forEach(v=>{
+    document.getElementById('view-'+v).classList.toggle('hidden', v!==view);
+  });
+}
+
+// ===== TOPICS VIEW =====
+function renderTopics(){
+  const el = document.getElementById('view-topics');
+  el.innerHTML = '<div class="topic-grid">' + TOPICS.map(t=>{
+    const prog = state.topicProgress[t.id] || {answered:0,correct:0};
+    const pct = t.questions.length ? Math.round((prog.correct/t.questions.length)*100) : 0;
+    const mastered = pct >= 80;
+    return `<div class="topic-card" onclick="startQuiz('${t.id}')">
+      ${mastered ? '<span class="mastered-badge">⭐ MASTERED</span>' : ''}
+      <div class="emoji">${t.emoji}</div>
+      <h3>${t.name}</h3>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="topic-stats"><span>${prog.correct}/${t.questions.length} correct</span><span>${pct}%</span></div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+// ===== QUIZ =====
+function startQuiz(topicId, mode='topic'){
+  quizMode = mode;
+  currentTopic = TOPICS.find(t=>t.id===topicId);
+  if(!currentTopic && mode==='daily'){
+    // Random mix for daily
+    currentTopic = {id:'daily',name:'Daily Challenge',emoji:'⚡',questions:[]};
+    const all = TOPICS.flatMap(t=>t.questions.map(q=>({...q,topicName:t.name})));
+    currentTopic.questions = shuffleArray(all).slice(0,10);
+  }
+  if(!currentTopic && mode==='timed'){
+    currentTopic = {id:'timed',name:'Timed Practice',emoji:'⏱️',questions:[]};
+    const all = TOPICS.flatMap(t=>t.questions.map(q=>({...q,topicName:t.name})));
+    currentTopic.questions = shuffleArray(all).slice(0,15);
+  }
+  currentQuestions = shuffleArray([...currentTopic.questions]);
+  currentIdx = 0;
+  correctCount = 0;
+  showView('quiz');
+  
+  if(mode==='timed'){
+    timerSeconds = 15 * 60; // 15 minutes
+    startTimer();
+  }
+  
+  renderQuestion();
+}
+
+function renderQuestion(){
+  if(currentIdx >= currentQuestions.length){
+    endQuiz();
+    return;
+  }
+  const q = currentQuestions[currentIdx];
+  const el = document.getElementById('view-quiz');
+  el.innerHTML = `
+    <div class="quiz-header">
+      <button class="back-btn" onclick="exitQuiz()">← Back</button>
+      <h2>${currentTopic.emoji} ${currentTopic.name}</h2>
+      ${quizMode==='timed' ? '<div class="timer-display" id="timer">⏱️ 15:00</div>' : ''}
+    </div>
+    <div class="quiz-progress">Question ${currentIdx+1} of ${currentQuestions.length} | Score: ${correctCount}/${currentIdx}</div>
+    <div class="question-card">
+      <div class="question-num">QUESTION ${currentIdx+1}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options" id="options">
+        ${q.options.map((opt,i)=>`
+          <div class="option" onclick="selectAnswer(${i})" data-idx="${i}">
+            <span class="letter">${'ABCD'[i]}</span>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div id="feedback"></div>
+    </div>
+  `;
+  if(quizMode==='timed') updateTimerDisplay();
+}
+
+function selectAnswer(idx){
+  const q = currentQuestions[currentIdx];
+  const options = document.querySelectorAll('.option');
+  options.forEach(o=>{o.classList.add('disabled');o.onclick=null;});
+  
+  const selected = options[idx];
+  const correct = idx === q.answer;
+  
+  if(correct){
+    selected.classList.add('correct');
+    correctCount++;
+    state.totalCorrect++;
+    const xpGain = XP_CORRECT + (state.streak > 0 ? XP_STREAK_BONUS : 0);
+    addXP(xpGain, selected);
+    
+    if(correctCount % 3 === 0){
+      showEncouragement(encouragements[Math.floor(Math.random()*encouragements.length)]);
+    }
+    if(correctCount === 5) spawnConfetti();
+  } else {
+    selected.classList.add('wrong');
+    options[q.answer].classList.add('correct');
+  }
+  
+  state.totalAnswered++;
+  
+  // Track topic progress
+  if(currentTopic.id !== 'daily' && currentTopic.id !== 'timed'){
+    if(!state.topicProgress[currentTopic.id]) state.topicProgress[currentTopic.id] = {answered:0,correct:0};
+    state.topicProgress[currentTopic.id].answered++;
+    if(correct) state.topicProgress[currentTopic.id].correct++;
+  }
+  
+  // Update streak
+  const today = new Date().toDateString();
+  if(state.lastDate !== today){
+    if(state.lastDate){
+      const diff = Math.floor((new Date(today) - new Date(state.lastDate))/(1000*60*60*24));
+      state.streak = diff <= 1 ? state.streak + 1 : 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastDate = today;
+  }
+  
+  updateHeader();
+  
+  const feedback = document.getElementById('feedback');
+  feedback.innerHTML = `
+    <div class="explanation">
+      <strong>${correct ? '✅ Correct!' : '❌ Incorrect'}</strong><br>
+      ${q.explanation}
+    </div>
+    <button class="next-btn" onclick="nextQuestion()">${currentIdx < currentQuestions.length - 1 ? 'Next Question →' : 'See Results 🏆'}</button>
+  `;
+}
+
+function nextQuestion(){
+  currentIdx++;
+  renderQuestion();
+}
+
+function endQuiz(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  const pct = Math.round((correctCount/currentQuestions.length)*100);
+  
+  // Save best score
+  const key = currentTopic.id;
+  if(!state.bestScores[key] || pct > state.bestScores[key]){
+    state.bestScores[key] = pct;
+  }
+  if(quizMode==='daily') state.dailyCompleted = new Date().toDateString();
+  save();
+  
+  let msg = '';
+  if(pct >= 90) msg = '🏆 OUTSTANDING! You\'re FE exam ready in this area!';
+  else if(pct >= 80) msg = '🌟 Great job! You\'ve got a solid grasp of this material!';
+  else if(pct >= 70) msg = '💪 Good effort! A bit more review and you\'ll master this!';
+  else if(pct >= 60) msg = '📚 Not bad! Keep studying — you\'re getting there!';
+  else msg = '🔄 Keep practicing! Every question you review makes you stronger!';
+  
+  if(pct >= 80) spawnConfetti();
+  
+  const el = document.getElementById('view-results');
+  el.innerHTML = `
+    <div class="results-card">
+      <h2>${currentTopic.emoji} ${currentTopic.name}</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-details">
+        <div class="detail"><div class="num" style="color:var(--green)">${correctCount}</div><div class="label">Correct</div></div>
+        <div class="detail"><div class="num" style="color:var(--accent)">${currentQuestions.length-correctCount}</div><div class="label">Missed</div></div>
+        <div class="detail"><div class="num" style="color:var(--gold)">${currentQuestions.length}</div><div class="label">Total</div></div>
+      </div>
+      <div class="results-msg">${msg}</div>
+      <div class="results-actions">
+        <button class="retry" onclick="startQuiz('${currentTopic.id}','${quizMode}')">🔄 Retry</button>
+        <button class="back" onclick="goHome()">📚 Back to Topics</button>
+      </div>
+    </div>
+  `;
+  showView('results');
+}
+
+function exitQuiz(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  goHome();
+}
+
+function goHome(){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('[data-view="topics"]').classList.add('active');
+  showView('topics');
+  renderTopics();
+}
+
+// ===== DAILY CHALLENGE =====
+function renderDaily(){
+  const el = document.getElementById('view-daily');
+  const today = new Date().toDateString();
+  const completed = state.dailyCompleted === today;
+  el.innerHTML = `
+    <div class="daily-banner">
+      <h2>⚡ Daily Challenge</h2>
+      <p>10 random questions from all topics. Complete it to keep your streak alive!</p>
+      <p style="color:var(--gold);margin-bottom:16px">🔥 Current Streak: ${state.streak} days</p>
+      <button class="daily-btn" onclick="startQuiz(null,'daily')" ${completed?'disabled':''}>${completed?'✅ Completed Today!':'Start Challenge →'}</button>
+    </div>
+    <div style="background:var(--card);border-radius:var(--radius);padding:20px;margin-top:16px">
+      <h3 style="margin-bottom:12px">📅 Streak Benefits</h3>
+      <div style="color:var(--text2);line-height:1.8">
+        🔥 3 days → +5 bonus XP per correct answer<br>
+        🔥 7 days → Double XP weekend<br>
+        🔥 14 days → You're basically an engineer already<br>
+        🔥 30 days → FE exam? More like EZ exam 😎
+      </div>
+    </div>
+  `;
+}
+
+// ===== TIMED PRACTICE =====
+function renderTimed(){
+  const el = document.getElementById('view-timed');
+  el.innerHTML = `
+    <div class="daily-banner" style="border-color:var(--accent)">
+      <h2>⏱️ Timed Practice</h2>
+      <p>15 random questions, 15 minutes. Simulates exam pressure!</p>
+      <p style="color:var(--text2);margin-bottom:16px">Average: 6 minutes per question on the real FE exam</p>
+      <button class="daily-btn" style="background:var(--accent);color:#fff" onclick="startQuiz(null,'timed')">Start Timed Practice →</button>
+    </div>
+    <div style="background:var(--card);border-radius:var(--radius);padding:20px;margin-top:16px">
+      <h3 style="margin-bottom:12px">💡 Tips for Timed Practice</h3>
+      <div style="color:var(--text2);line-height:1.8">
+        ⏰ Don't spend more than 2 min on any question<br>
+        🎯 Eliminate obviously wrong answers first<br>
+        📝 Read all options before choosing<br>
+        🧘 Stay calm — panic wastes time<br>
+        ✅ Trust your first instinct
+      </div>
+    </div>
+  `;
+}
+
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timerSeconds--;
+    updateTimerDisplay();
+    if(timerSeconds <= 0){
+      clearInterval(timerInterval);
+      timerInterval = null;
+      endQuiz();
+    }
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const el = document.getElementById('timer');
+  if(!el) return;
+  const min = Math.floor(timerSeconds/60);
+  const sec = timerSeconds%60;
+  el.textContent = `⏱️ ${min}:${sec.toString().padStart(2,'0')}`;
+  el.className = 'timer-display' + (timerSeconds < 120 ? ' warning' : '');
+}
+
+// ===== STATS =====
+function renderStats(){
+  const el = document.getElementById('view-stats');
+  const accuracy = state.totalAnswered ? Math.round((state.totalCorrect/state.totalAnswered)*100) : 0;
+  el.innerHTML = `
+    <div class="stats-panel">
+      <h2>📊 Your Stats</h2>
+      <div class="stat-row"><span class="label">Total Questions Answered</span><span class="value">${state.totalAnswered}</span></div>
+      <div class="stat-row"><span class="label">Correct Answers</span><span class="value" style="color:var(--green)">${state.totalCorrect}</span></div>
+      <div class="stat-row"><span class="label">Accuracy</span><span class="value">${accuracy}%</span></div>
+      <div class="stat-row"><span class="label">Current Streak</span><span class="value">🔥 ${state.streak} days</span></div>
+      <div class="stat-row"><span class="label">Total XP</span><span class="value">⭐ ${state.xp}</span></div>
+      <div class="stat-row"><span class="label">Level</span><span class="value">${state.level}</span></div>
+      <div class="best-scores">
+        <h3>🏆 Best Scores by Topic</h3>
+        ${TOPICS.map(t=>{
+          const score = state.bestScores[t.id];
+          return score !== undefined ? `<div class="score-entry"><span class="topic-name">${t.emoji} ${t.name}</span><span class="score">${score}%</span></div>` : '';
+        }).filter(Boolean).join('') || '<p style="color:var(--text2);padding:12px">No scores yet! Start practicing! 🚀</p>'}
+      </div>
+      <button class="next-btn" style="margin-top:20px;background:var(--accent2)" onclick="if(confirm('Reset all progress?')){localStorage.removeItem('fe-state');location.reload()}">🗑️ Reset Progress</button>
+    </div>
+  `;
+}
+
+// ===== SETTINGS =====
+function renderSettings(){
+  const el = document.getElementById('view-settings');
+  el.innerHTML = `
+    <div class="stats-panel">
+      <h2>⚙️ Settings</h2>
+      <div class="settings-row">
+        <span>🔊 Sound Effects</span>
+        <div class="toggle ${state.settings.sound?'on':''}" onclick="toggleSetting('sound',this)"></div>
+      </div>
+      <div class="settings-row">
+        <span>⏱️ Show Timer in Quiz</span>
+        <div class="toggle ${state.settings.timer?'on':''}" onclick="toggleSetting('timer',this)"></div>
+      </div>
+      <div style="margin-top:24px;padding:16px;background:var(--bg);border-radius:12px;color:var(--text2);line-height:1.6">
+        <strong style="color:var(--gold)">📝 About the Civil FE Exam</strong><br><br>
+        • 110 questions in 5 hours 20 minutes<br>
+        • Computer-based at Pearson VUE centers<br>
+        • Covers 18 knowledge areas<br>
+        • Provided digital reference handbook<br>
+        • ~6 min per question on average<br>
+        • You got this, Faiza! 💪🏗️
+      </div>
+    </div>
+  `;
+}
+
+function toggleSetting(key,el){
+  state.settings[key] = !state.settings[key];
+  el.classList.toggle('on');
+  save();
+}
+
+// ===== EFFECTS =====
+function spawnConfetti(){
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  const colors = ['#e94560','#f5c518','#00c853','#448aff','#ff6b6b','#69f0ae','#ffd54f'];
+  for(let i=0;i<50;i++){
+    const c = document.createElement('div');
+    c.className='confetti';
+    c.style.left = Math.random()*100+'%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = Math.random()*2+'s';
+    c.style.animationDuration = (2+Math.random()*2)+'s';
+    c.style.width = (6+Math.random()*8)+'px';
+    c.style.height = (6+Math.random()*8)+'px';
+    c.style.borderRadius = Math.random()>.5?'50%':'2px';
+    container.appendChild(c);
+  }
+  setTimeout(()=>container.remove(),4000);
+}
+
+function showEncouragement(text){
+  const popup = document.createElement('div');
+  popup.className='encourage-popup';
+  popup.textContent=text;
+  document.body.appendChild(popup);
+  setTimeout(()=>popup.remove(),1800);
+}
+
+function shuffleArray(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ===== BOOT =====
+checkPin();
+</script>
+</body>
+</html>
